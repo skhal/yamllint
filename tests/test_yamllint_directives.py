@@ -329,6 +329,33 @@ class YamllintDirectivesTestCase(RuleTestCase):
                    '    c: [x]\n',
                    conf,
                    problem=(6, 2, 'comments-indentation'))
+        self.check('---\n'
+                   'example:\n'
+                   '  # keep-sorted start\n'
+                   '  - a: 1\n'
+                   '    b: 2\n'
+                   '  # yamllint disable-line rule:comments-indentation\n'
+                   '  # keep-sorted end\n',
+                   conf)
+        self.check('---\n'
+                   'example:\n'
+                   '  # keep-sorted start\n'
+                   '  - a: 1\n'
+                   '    b: 2\n'
+                   '  # yamllint disable-line rule:comments-indentation\n'
+                   '  # keep-sorted end\n'
+                   'nextline: 1\n',
+                   conf)
+        # The directive must not silence misindented comments further down.
+        self.check('---\n'
+                   'example:\n'
+                   '  - a: 1\n'
+                   '  # yamllint disable-line rule:comments-indentation\n'
+                   '  - b: 2\n'
+                   ' # wrong indentation\n'
+                   '  - c: 3\n',
+                   conf,
+                   problem=(6, 2, 'comments-indentation'))
 
     def test_disable_file_directive(self):
         conf = ('comments: {min-spaces-from-content: 2}\n'
